@@ -478,6 +478,9 @@ float firstPersonDeathHeadScale = 3.f;
 
 void CActor::cam_Update(float dt, float fFOV)
 {
+	extern BOOL g_recoil_debug;
+	if (g_recoil_debug && Level().CurrentEntity() == this && cam_Active())
+		Msg("[recoil] start frame=%u pitch_deg=%.6f", Device.dwFrame, rad2deg(cam_Active()->pitch));
 	if (m_holder) return;
 
 	// HUD FOV Update
@@ -702,6 +705,8 @@ void CActor::cam_Update(float dt, float fFOV)
 		if (eacFirstEye == cam_active && !Level().Cameras().GetCamEffector(cefDemo) && !Device.m_SecondViewport.IsSVPActive())
 		{
 			Cameras().ApplyDevice(_viewport_near);
+			if (g_recoil_debug)
+				Msg("[recoil] effects frame=%u dir_y=%.8f fov=%.4f", Device.dwFrame, Device.vCameraDirection.y, Device.fFOV);
 		}
 	}
 }
@@ -723,11 +728,25 @@ void CActor::update_camera(CCameraShotEffector* effector)
 			pACam->pitch -= PI_MUL_2;
 	}
 
-	effector->ChangeHP(&(pACam->pitch), &(pACam->yaw));
+	const float upward_room = pACam->bClampPitch ? _max(0.0f, pACam->pitch - pACam->lim_pitch[0]) : PI_MUL_2;
+	extern BOOL g_recoil_camera, g_recoil_debug;
+	const float before = pACam->pitch;
+	const float yaw_before = pACam->yaw;
+	if (g_recoil_camera)
+		effector->ChangeHP(&(pACam->pitch), &(pACam->yaw), upward_room);
+	else
+	{
+		float pitch = before, yaw = pACam->yaw;
+		effector->ChangeHP(&pitch, &yaw, upward_room);
+	}
 
 	if (pACam->bClampYaw) clamp(pACam->yaw, pACam->lim_yaw[0], pACam->lim_yaw[1]);
 	if (pACam->bClampPitch) clamp(pACam->pitch, pACam->lim_pitch[0], pACam->lim_pitch[1]);
 
+	if (g_recoil_debug)
+		Msg("[recoil] frame=%u camera=%d up_deg=%.6f before_deg=%.6f after_deg=%.6f ads=%d yaw0_deg=%.6f yaw_deg=%.6f dh_deg=%.6f room_deg=%.5f clamp_p=%d clamp_y=%d",
+			Device.dwFrame, g_recoil_camera, rad2deg(before-pACam->pitch), rad2deg(before), rad2deg(pACam->pitch), int(IsZoomAimingMode()),
+			rad2deg(yaw_before), rad2deg(pACam->yaw), rad2deg(yaw_before-pACam->yaw), rad2deg(upward_room), int(pACam->bClampPitch), int(pACam->bClampYaw));
 	if (effector && !effector->IsActive())
 	{
 		Cameras().RemoveCamEffector(eCEShot);

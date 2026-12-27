@@ -1,4 +1,4 @@
-#include "stdafx.h"
+﻿#include "stdafx.h"
 #include "string_table.h"
 
 #include "ui/xrUIXmlParser.h"
@@ -85,6 +85,44 @@ void CStringTable::Init()
 	Msg("StringTable: loaded %d files", fset.size());
 #endif // #ifdef DEBUG
 	//---
+	const bool chs = !xr_strcmp(pData->m_sLanguage, "chs");
+	const auto recoilText = [chs](LPCSTR key, LPCSTR en, LPCSTR zh) {
+		const STRING_VALUE value(chs ? zh : en);
+		pData->m_StringTable.emplace(STRING_ID(key), value);
+		// 部分菜单使用完整分组路径作为翻译键。
+		if (strncmp(key, "ui_mm_g_recoil_", 15) == 0)
+		{
+			string128 path;
+			xr_sprintf(path, "ui_mm_gameplay_xr_recoil_%s", key + 6);
+			pData->m_StringTable.emplace(STRING_ID(path), value);
+		}
+	};
+	recoilText("ui_mm_menu_xr_recoil", "Recoil", u8"后坐力");
+	recoilText("ui_mm_g_recoil_procedural", "Procedural recoil", u8"程序化后坐力");
+	recoilText("ui_mm_g_recoil_procedural_desc", "Replaces the GBOOBS shooting effect when enabled.", u8"开启时使用引擎后坐力，避免叠加 GBOOBS 开火镜头效果。");
+	recoilText("ui_mm_g_recoil_v2_gain", "Impact multiplier", u8"冲击强度倍率");
+	recoilText("ui_mm_g_recoil_v2_max_peak", "Maximum Vertical Kick (deg)", u8"单发垂直冲击上限（度）");
+	recoilText("ui_mm_g_recoil_v2_max_peak_desc", "Limits vertical kick per shot, not cumulative climb.", u8"限制每发的垂直冲击，不限制连射累计上抬。");
+	recoilText("ui_mm_g_recoil_v2_keep", "Residual fraction", u8"基础残留比例");
+	recoilText("ui_mm_g_recoil_v2_rise", "Rise time (ms)", u8"上升时间（毫秒）");
+	recoilText("ui_mm_g_recoil_v2_brake", "Braking fraction", u8"峰前减速占比");
+	recoilText("ui_mm_g_recoil_v2_fall", "Return time (ms)", u8"平滑回拉时间（毫秒）");
+	recoilText("ui_mm_g_recoil_v2_capacity", "Shared return limit", u8"共享回拉上限");
+	recoilText("ui_mm_g_recoil_v2_roll", "Camera roll multiplier", u8"镜头倾斜倍率");
+	recoilText("ui_mm_g_recoil_horz_drift", "Horizontal drift", u8"水平漂移强度");
+	recoilText("ui_mm_g_recoil_punch_frac", "Instant punch fraction", u8"瞬时冲击比例");
+	recoilText("ui_mm_g_recoil_punch_frac_desc", "Balances punch and drift for all fire modes. Higher values reduce coupled horizontal drift.", u8"影响所有射击模式。水平后坐力未解耦时，比例越高，水平漂移越小。");
+	recoilText("ui_mm_g_recoil_semi_memory", "Semi-auto memory (ms)", u8"半自动水平记忆时间（毫秒）");
+	recoilText("ui_mm_g_recoil_semi_memory_desc", "Higher values slow the decay of horizontal recoil between taps. Set to 0 to disable buildup.", u8"数值越大，点射间的水平强度衰减越慢。设为 0 关闭累计。");
+	recoilText("ui_mm_g_recoil_semi_stack", "Semi-auto buildup limit", u8"半自动水平累计上限");
+	recoilText("ui_mm_g_recoil_semi_stack_desc", "Caps buildup before extra gain, relative to the current shot. Set to 1 to disable buildup.", u8"限制额外增益生效前的累计倍率，以本发基础强度为准。设为 1 关闭累计。");
+	recoilText("ui_mm_g_recoil_semi_gain", "Semi-auto extra gain", u8"半自动水平额外强度");
+	recoilText("ui_mm_g_recoil_semi_gain_desc", "Amplifies only the horizontal recoil carried over from earlier shots. Does not affect the first shot.", u8"只放大连续点射时继承的水平强度，不影响首发。设为 1 不额外放大。");
+	recoilText("ui_mm_g_recoil_v2_guard_horz", "Guard: horizontal multiplier", u8"异常水平保护倍率");
+	recoilText("ui_mm_g_recoil_v2_guard_horz_desc", "Fraction of horizontal drift retained under full semi-auto protection. 0.2 retains 20%.", u8"单发模式下完全触发异常保护时保留的水平漂移比例。0.2 表示保留 20%。");
+	recoilText("ui_mm_g_recoil_v2_guard_keep", "Guard: vertical retention", u8"异常垂直保留比例");
+	recoilText("ui_mm_g_recoil_v2_guard_keep_desc", "Vertical kick retained after recovery under full semi-auto protection. 0.4 retains 40%.", u8"单发模式下完全触发异常保护时，垂直冲击回落后保留的比例。0.4 表示保留 40%。");
+	recoilText("ui_mm_g_recoil_debug", "Recoil logging", u8"后坐力调试日志");
 	ReparseKeyBindings();
 
 	//Discord

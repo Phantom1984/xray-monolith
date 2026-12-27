@@ -511,6 +511,86 @@ void CScriptEngine::process_file_if_exists(LPCSTR file_name, bool warn_if_not_ex
 		//#endif // MASTER_GOLD
 		m_reload_modules = false;
 		load_file_into_namespace(S, *file_name ? file_name : "_G");
+#ifdef XRGAME_EXPORTS
+		// Extend the loaded options tree, not the mod pack's files on disk.
+		LPCSTR extension = nullptr;
+		if (!xr_strcmp(file_name, "ui_options"))
+			extension = R"lua(
+local ui = rawget(_G, 'ui_options')
+if not ui then return end
+local function install()
+    for _, group in ipairs(ui.options or {}) do
+        if group.id == 'gameplay' and type(group.gr) == 'table' then
+            for _, page in ipairs(group.gr) do
+                if page.id == 'xr_recoil' then return end
+            end
+            local rows = {}
+            local function add(key, default, low, high, step)
+                local cmd = 'g_recoil_' .. key
+                local row = {id=cmd, hint=cmd, cmd=cmd, def=default}
+                if low then
+                    row.type, row.val, row.min, row.max, row.step = 'track', 2, low, high, step or 0.01
+                else
+                    row.type, row.val, row.bool_to_num = 'check', 1, true
+                end
+                rows[#rows+1] = row
+            end
+            add('procedural', true)
+            add('v2_gain', 2.5, 0.1, 4)
+            add('v2_max_peak', 5.5, 1, 10, 0.1)
+            add('v2_keep', 0.10, 0, 0.45)
+            add('v2_rise', 60.34, 10, 80)
+            add('v2_brake', 0.25, 0.05, 1)
+            add('v2_fall', 200, 20, 250)
+            add('v2_capacity', 1.2, 1, 3)
+            add('v2_roll', 6, 0, 6)
+            add('horz_drift', 2, 0, 2)
+            add('punch_frac', 0.34, 0, 1, 0.01)
+            add('semi_memory', 1000, 0, 3000, 10)
+            add('semi_stack', 8, 1, 16, 0.1)
+            add('semi_gain', 8, 1, 16, 0.1)
+            add('v2_guard_horz', 0.20, 0, 1)
+            add('v2_guard_keep', 0.40, 0, 0.45)
+            add('debug', false)
+            table.insert(group.gr, {id='xr_recoil', sh=true, gr=rows})
+            return
+        end
+    end
+end
+local coder = rawget(ui, 'init_opt_coder')
+local init = rawget(ui, 'init_opt_base')
+if type(coder) == 'function' then
+    ui.init_opt_coder = function(...)
+        install()
+        return coder(...)
+    end
+elseif type(init) == 'function' then
+    ui.init_opt_base = function(...)
+        local result = init(...)
+        install()
+        return result
+    end
+end
+install()
+)lua";
+		else if (!xr_strcmp(file_name, "grok_bo_enhanced_recoil"))
+			extension = R"lua(
+local mod = rawget(_G, 'grok_bo_enhanced_recoil')
+local fire = mod and rawget(mod, 'Update_Shooting')
+if type(fire) == 'function' then
+    mod.Update_Shooting = function(...)
+        if get_console():get_integer('g_recoil_procedural') == 0 then
+            return fire(...)
+        end
+    end
+end
+)lua";
+		if (extension && (luaL_loadstring(lua(), extension) || lua_pcall(lua(), 0, 0, 0)))
+		{
+			Msg("! Recoil integration (%s): %s", file_name, lua_tostring(lua(), -1));
+			lua_pop(lua(), 1);
+		}
+#endif
 	}
 }
 
