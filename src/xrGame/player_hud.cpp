@@ -731,7 +731,12 @@ u32 attachable_hud_item::anim_play(const shared_str& anm_name_b, BOOL bMixIn, co
 			string_path ce_path;
 			string_path anm_name;
 			strconcat(sizeof(anm_name), anm_name, "camera_effects\\weapon\\", M.name.c_str(), ".anm");
-			if (FS.exist(ce_path, "$game_anims$", anm_name))
+			extern BOOL g_recoil_shot_anim, g_recoil_debug;
+			const bool shooting = strncmp(anm_name_b.c_str(), "anm_shot", 8) == 0 || strncmp(anm_name_b.c_str(), "anm_shoot", 9) == 0;
+			const bool exists = FS.exist(ce_path, "$game_anims$", anm_name);
+			if (shooting && g_recoil_debug)
+				Msg("[recoil] anim %s %s %s", anm_name_b.c_str(), anm_name, !exists ? "missing" : g_recoil_shot_anim ? "play" : "blocked");
+			if (exists && (!shooting || g_recoil_shot_anim))
 			{
 				int rand = ::Random.randI(5000, 10000);
 				CAnimatorCamEffector* e = xr_new<CHudMotionCamEffector>();

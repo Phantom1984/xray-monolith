@@ -1,4 +1,4 @@
-#include "pch_script.h"
+﻿#include "pch_script.h"
 #include "../xrEngine/xr_ioconsole.h"
 #include "../xrEngine/xr_ioc_cmd.h"
 #include "../xrEngine/customhud.h"
@@ -291,6 +291,29 @@ extern CrosshairSettings g_crosshair_device_far;
 
 extern BOOL g_decouple_horz_recoil;
 extern BOOL g_use_non_linear_inertia;
+
+// 程序化后坐力调参（EffectorShot.cpp）
+extern BOOL g_recoil_procedural;
+extern float g_recoil_punch_frac;
+extern float g_recoil_spring_hz;
+extern BOOL g_recoil_auto_recover;
+extern float g_recoil_aim_smooth;
+extern float g_recoil_recover_frac;
+extern float g_recoil_recover_delay;
+extern float g_recoil_recover_time;
+extern float g_recoil_horz_drift;
+extern float g_recoil_v2_guard_horz, g_recoil_v2_guard_keep;
+extern float g_recoil_semi_memory, g_recoil_semi_stack, g_recoil_semi_gain;
+extern float g_recoil_single_gain;
+extern float g_recoil_v2_roll;
+extern float g_recoil_v2_max_peak, g_recoil_v2_gain, g_recoil_v2_keep, g_recoil_v2_rise, g_recoil_v2_brake, g_recoil_v2_fall, g_recoil_v2_capacity;
+extern float g_recoil_weapon_contrast;
+extern float g_recoil_burst_speed;
+extern float g_recoil_burst_elastic;
+extern float g_recoil_burst_elastic_max;
+extern BOOL g_recoil_debug;
+BOOL g_recoil_shot_anim = FALSE, g_recoil_hud = TRUE, g_recoil_camera = TRUE;
+extern float g_recoil_burst_release;
 
 extern float recon_show_speed;
 extern float recon_hide_speed;
@@ -3040,6 +3063,40 @@ void CCC_RegisterCommands()
 	CrosshairFarCommands(g_crosshair_device_far, "device_far");
 
 	CMD4(CCC_Integer, "g_decouple_horz_recoil", &g_decouple_horz_recoil, 0, 1);
+
+	// 程序化后坐力：进游戏边打边调手感
+	CMD4(CCC_Integer, "g_recoil_procedural", &g_recoil_procedural, 0, 1);
+	CMD4(CCC_Float, "g_recoil_punch_frac", &g_recoil_punch_frac, 0.f, 1.f);
+	CMD4(CCC_Float, "g_recoil_spring_hz", &g_recoil_spring_hz, 2.f, 20.f);
+	CMD4(CCC_Integer, "g_recoil_auto_recover", &g_recoil_auto_recover, 0, 1);
+	CMD4(CCC_Float, "g_recoil_aim_smooth", &g_recoil_aim_smooth, 0.001f, 0.2f);
+	CMD4(CCC_Float, "g_recoil_recover_frac", &g_recoil_recover_frac, 0.f, 1.f);
+	CMD4(CCC_Float, "g_recoil_recover_delay", &g_recoil_recover_delay, 0.f, 1.f);
+	CMD4(CCC_Float, "g_recoil_recover_time", &g_recoil_recover_time, 0.05f, 2.f);
+	CMD4(CCC_Float, "g_recoil_horz_drift", &g_recoil_horz_drift, 0.f, 2.f);
+	CMD4(CCC_Float, "g_recoil_single_gain", &g_recoil_single_gain, 1.f, 2.5f);
+	CMD4(CCC_Float, "g_recoil_v2_roll", &g_recoil_v2_roll, 0.f, 6.f);
+	CMD4(CCC_Float, "g_recoil_v2_gain", &g_recoil_v2_gain, 0.1f, 4.f);
+	CMD4(CCC_Float, "g_recoil_v2_max_peak", &g_recoil_v2_max_peak, 1.f, 10.f);
+	CMD4(CCC_Float, "g_recoil_v2_keep", &g_recoil_v2_keep, 0.f, 0.45f);
+	CMD4(CCC_Float, "g_recoil_semi_memory", &g_recoil_semi_memory, 0.f, 3000.f);
+	CMD4(CCC_Float, "g_recoil_semi_stack", &g_recoil_semi_stack, 1.f, 16.f);
+	CMD4(CCC_Float, "g_recoil_semi_gain", &g_recoil_semi_gain, 1.f, 16.f);
+	CMD4(CCC_Float, "g_recoil_v2_guard_horz", &g_recoil_v2_guard_horz, 0.f, 1.f);
+	CMD4(CCC_Float, "g_recoil_v2_guard_keep", &g_recoil_v2_guard_keep, 0.f, 0.45f);
+	CMD4(CCC_Float, "g_recoil_v2_rise", &g_recoil_v2_rise, 10.f, 80.f);
+	CMD4(CCC_Float, "g_recoil_v2_brake", &g_recoil_v2_brake, 0.05f, 1.f);
+	CMD4(CCC_Float, "g_recoil_v2_fall", &g_recoil_v2_fall, 20.f, 250.f);
+	CMD4(CCC_Float, "g_recoil_v2_capacity", &g_recoil_v2_capacity, 1.f, 3.f);
+	CMD4(CCC_Float, "g_recoil_weapon_contrast", &g_recoil_weapon_contrast, 0.f, 1.f);
+	CMD4(CCC_Float, "g_recoil_burst_speed", &g_recoil_burst_speed, 0.f, 3.f);
+	CMD4(CCC_Float, "g_recoil_burst_elastic", &g_recoil_burst_elastic, 0.f, 1.f);
+	CMD4(CCC_Float, "g_recoil_burst_elastic_max", &g_recoil_burst_elastic_max, 0.f, 10.f);
+	CMD4(CCC_Integer, "g_recoil_shot_anim", &g_recoil_shot_anim, 0, 1);
+	CMD4(CCC_Integer, "g_recoil_hud", &g_recoil_hud, 0, 1);
+	CMD4(CCC_Integer, "g_recoil_camera", &g_recoil_camera, 0, 1);
+	CMD4(CCC_Integer, "g_recoil_debug", &g_recoil_debug, 0, 1);
+	CMD4(CCC_Float, "g_recoil_burst_release", &g_recoil_burst_release, 0.01f, 2.f);
 	CMD4(CCC_Integer, "g_launcher_dynamic_range_zoom", &g_launcher_dynamic_range_zoom, 0, 1);
 	CMD4(CCC_Integer, "g_use_non_linear_inertia", &g_use_non_linear_inertia, 0, 1);
 

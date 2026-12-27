@@ -202,7 +202,7 @@ void CInventoryOwner::load(IReader& input_packet)
 	CharacterInfo().load(input_packet);
 	load_data(m_game_name_str, input_packet);
 	load_data(m_money, input_packet);
-	if (this->object_id() != Actor()->object_id())
+	if (this != Actor())
 		m_game_name = TranslateName(m_game_name_str.c_str());
 }
 

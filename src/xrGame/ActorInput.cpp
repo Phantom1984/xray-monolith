@@ -1,6 +1,8 @@
 #include "stdafx.h"
 #include <dinput.h>
 #include "Actor.h"
+#include "EffectorShot.h"
+#include "ActorEffector.h"
 #include "Torch.h"
 #include "trade.h"
 #include "../xrEngine/CameraBase.h"
@@ -476,7 +478,15 @@ void CActor::IR_OnMouseMove(int dx, int dy)
 	if (dy)
 	{
 		float d = ((psMouseInvert.test(1)) ? -1 : 1) * float(dy) * scale * psMouseSensVerticalK * 3.f / 4.f;
-		cam_Active()->Move((d > 0) ? kUP : kDOWN, _abs(d));
+		const float before = C->pitch;
+		C->Move((d > 0) ? kUP : kDOWN, _abs(d));
+		const float down = C->pitch - before;
+		if (down > 0.0f && cam_freelook == eflDisabled && cam_active != eacFreeLook)
+		{
+			CCameraShotEffector* shot = smart_cast<CCameraShotEffector*>(Cameras().GetCamEffector(eCEShot));
+			if (shot && iitem && shot->m_WeaponID == iitem->object().ID())
+				shot->RecordMousePitch(down);
+		}
 	}
 }
 

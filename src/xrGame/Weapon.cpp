@@ -3148,6 +3148,12 @@ void CWeapon::UpdateHudAdditional(Fmatrix& trans)
 // Добавить эффект сдвига оружия от выстрела
 void CWeapon::AddHUDShootingEffect()
 {
+	extern BOOL g_recoil_hud;
+	if (!g_recoil_hud && ParentIsActor())
+	{
+		m_fLR_ShootingFactor = m_fUD_ShootingFactor = m_fBACKW_ShootingFactor = 0.f;
+		return;
+	}
 	if (IsHidden() || ParentIsActor() == false)
 		return;
 

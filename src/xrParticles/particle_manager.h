@@ -1,5 +1,6 @@
 #pragma once
 #include "particle_actions.h"
+#include "particle_effect.h"
 #include <atomic>
 
 namespace PAPI

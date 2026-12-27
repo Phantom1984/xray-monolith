@@ -552,6 +552,11 @@ void CRenderDevice::on_idle()
 #endif
 	if (b_is_Active && Begin())
 	{
+		extern BOOL g_recoil_debug;
+		if (g_recoil_debug)
+			Msg("[recoil] render frame=%u dir_y=%.8f view_y=%.8f dir_x=%.8f dir_z=%.8f view_x=%.8f view_z=%.8f up_x=%.8f up_y=%.8f up_z=%.8f",
+				dwFrame, vCameraDirection.y, mView._23, vCameraDirection.x, vCameraDirection.z,
+				mView._13, mView._33, mView._12, mView._22, mView._32);
 		START_PROFILE("Process seqRender");
 		seqRender.Process(rp_Render);
 		STOP_PROFILE;
