@@ -1,3 +1,55 @@
+# X-Ray Monolith · Procedural Recoil V2.0
+
+**S.T.A.L.K.E.R. Anomaly · 程序化后坐力** by [Phantom1984](https://github.com/Phantom1984)　|　[中文](#中文) · [English](#english)
+
+| 源码 / Source | 引擎基线 / Upstream | 后坐力改动 / Patch |
+| --- | --- | --- |
+| [DX11 AVX](https://github.com/Phantom1984/xray-monolith/tree/procedural-recoil-dx11) | [themrdemonized · 3785504](https://github.com/themrdemonized/xray-monolith/commit/3785504c19b240ed3b42ffe5e64880869c3aa590) | [DX11 diff](https://github.com/Phantom1984/xray-monolith/commit/8e09cf02c7bc26ea5141007dc4e379b7f5a6a357) |
+| [DX12 0.73](https://github.com/Phantom1984/xray-monolith/tree/procedural-recoil-dx12) | [brodrigz · eacf3d5](https://github.com/brodrigz/xray-monolith/commit/eacf3d5e857cb4a1402aa24d5b3f81b7b0bd9204) | [DX12 diff](https://github.com/Phantom1984/xray-monolith/commit/9f74564a72902a3c66812639f018d0e5d4b30e76) |
+
+## 中文
+
+这个引擎改造改变的是**开火后玩家视角如何上抬、横移和回落**。它不替换子弹散布公式，也不是第一人称枪模动画。
+
+- **单发与连射**：每发接管同一个镜头脉冲。镜头快速上抬，接近峰值时减速，再沿三次曲线回落。腰射峰值按同条件开镜峰值的 110% 补足，仍受单发上限约束。
+- **主动压枪**：如果你在镜头上抬后向下移动鼠标，引擎会扣减后续的自动回落，避免同一段位移被补偿两次。提前下拉不能抵扣下一发。
+- **半自动水平记忆**：快速点射时，上一发的水平影响会部分延续；停顿越久，影响越小。全自动保留原有水平算法。
+
+使用匹配的引擎后，在 **选项 → 游戏性 → 后坐力** 调节，无需 MCM。建议停用旧版后坐力模组，避免重复处理镜头。DX11 需要支持 AVX 的 CPU；DX12 需要匹配的 0.73 运行库。上表提供的是源码，不是可直接安装的游戏包。
+
+## English
+
+This engine fork changes **how the player camera kicks, drifts and settles after a shot**. It does not replace bullet dispersion or first-person weapon animations.
+
+- **Single shots and bursts:** Each shot takes over the current camera pulse. Pitch rises quickly, eases near the peak and returns along a cubic curve. Hip fire targets 110% of the equivalent aimed peak, subject to the per-shot cap.
+- **Mouse compensation:** Pulling down after the camera rises reduces the automatic return, so the same movement is not compensated twice. Pulling down early cannot bank compensation for the next shot.
+- **Semi-auto horizontal memory:** Closely spaced shots can carry over lateral movement. Longer pauses reduce that effect. Full auto retains its existing horizontal model.
+
+With a matching engine build, open **Options → Gameplay → Recoil**. No MCM is required. Disable older recoil mods to avoid applying camera effects twice. DX11 requires an AVX-capable CPU; DX12 requires matching 0.73 runtime libraries. The links above point to source code, not ready-to-install builds.
+
+## 参数与源码 / Tuning and source
+
+| 控制台 / Console | 默认值 / Default | 作用 / Effect |
+| --- | ---: | --- |
+| `g_recoil_v2_max_peak` | 5.5° | 单发峰值上限 / Per-shot peak cap |
+| `g_recoil_semi_memory` | 1000 ms | 半自动水平记忆衰减时间 / Semi-auto memory decay time |
+| `g_recoil_semi_stack` | 8 | 水平记忆叠加上限 / Horizontal memory stack limit |
+| `g_recoil_semi_gain` | 8 | 水平记忆增益 / Horizontal memory gain |
+
+[击发 / Shot input](src/xrGame/Actor_Weapon.cpp) → [镜头脉冲 / Camera pulse](src/xrGame/EffectorShot.cpp) · [鼠标输入 / Mouse input](src/xrGame/ActorInput.cpp) · [菜单 / Menu](src/xrServerEntities/script_engine.cpp)
+
+感谢两条上游分支的维护者和社区贡献者。引擎源码和二进制仅限非商业用途，分发时须保留许可声明。
+
+Thanks to both upstream maintainers and the community. Source and binaries are for non-commercial use only. Retain the required notices when redistributing. See [License.txt](License.txt).
+
+---
+
+## 上游原始说明 / Original upstream documentation
+
+以下下载与版本信息来自上游，不代表本项目的后坐力版本。
+
+The downloads and version information below refer to upstream builds, not this recoil fork.
+
 [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/themrdemonized/xray-monolith)
 
 # STALKER-Anomaly-modded-exes
