@@ -27,6 +27,52 @@ This engine fork changes **how the player camera kicks, drifts and settles after
 
 With a matching engine build, open **Options → Gameplay → Recoil**. No MCM is required. Disable older recoil mods to avoid applying camera effects twice. DX11 requires an AVX-capable CPU; DX12 requires matching 0.73 runtime libraries. The links above point to source code, not ready-to-install builds.
 
+## 从源码编译 / Build from source
+
+**1. 准备环境 / Prerequisites**
+
+在 Windows x64 安装 Git 和 Visual Studio 2026，选择「使用 C++ 的桌面开发」、MSVC v145 x64/x86、对应的 MFC 和 ATL、Windows 10 或 11 SDK。打开 **x64 Native Tools Command Prompt for VS 2026**，进入一个可写的短路径目录。
+
+On Windows x64, install Git and Visual Studio 2026 with **Desktop development with C++**, MSVC v145 x64/x86, matching MFC and ATL libraries, and a Windows 10 or 11 SDK. Open **x64 Native Tools Command Prompt for VS 2026** in a short, writable parent directory.
+
+**2. 选择一个版本 / Choose one build**
+
+以下命令分别从全新目录开始。使用 Git 克隆以获取 Optick 子模块；GitHub 自动生成的源码 ZIP 不包含子模块内容。不要用上游 `main` 分支编译后坐力版本。
+
+Run each block from the parent directory. Clone with Git to fetch Optick; GitHub source ZIPs omit submodule contents. The upstream `main` branch does not include the recoil changes.
+
+### DX11 AVX
+
+```bat
+git clone --recurse-submodules --branch procedural-recoil-dx11 https://github.com/Phantom1984/xray-monolith.git recoil-dx11
+cd recoil-dx11
+MSBuild.exe src\engine-vs2026.sln /t:xrEngine /p:Configuration=DX11-AVX /p:Platform=x64 /m:4 /nr:false
+dir _build\_game\bin_dbg\AnomalyDX11AVX.exe
+```
+
+### DX12 0.73
+
+DX12 使用旧版解决方案文件名，但仍用 VS 2026 和 v145 编译。 / DX12 retains the VS 2022 solution name but uses VS 2026 with the v145 override.
+
+```bat
+git clone --recurse-submodules --branch procedural-recoil-dx12 https://github.com/Phantom1984/xray-monolith.git recoil-dx12
+cd recoil-dx12
+MSBuild.exe src\engine-vs2022.sln /t:xrEngine /p:Configuration=DX12 /p:Platform=x64 /p:PlatformToolset=v145 /m:4 /nr:false
+dir _build\_game\bin_dbg\AnomalyDX12.exe
+```
+
+**3. 检查与安装 / Verify and install**
+
+确认 MSBuild 报告零错误，且上述 `dir` 列出新生成的 EXE。退出游戏，备份游戏 `bin` 中的同名文件，仅替换该 EXE。使用对应渲染器启动，检查「选项 → 游戏性 → 后坐力」。如需回滚，恢复备份。
+
+Check that MSBuild reports zero errors and `dir` lists the newly built EXE. Close the game, back up the matching executable in the game's `bin` directory and replace only that file. Launch the matching renderer and check **Options → Gameplay → Recoil**. Restore the backup to roll back.
+
+若已有 Git 克隆但缺少 Optick，在仓库根目录运行以下命令后重新编译。 / If an existing Git clone lacks Optick, run this at the repository root before rebuilding:
+
+```bat
+git submodule update --init --recursive
+```
+
 ## 参数与源码 / Tuning and source
 
 | 控制台 / Console | 默认值 / Default | 作用 / Effect |
